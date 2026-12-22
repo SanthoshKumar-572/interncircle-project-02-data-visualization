@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project 02 — Data Visualization with Matplotlib &amp; Seaborn | Santhosh Kumar R</title>
+<meta name="description" content="InternCircle Project 02: Data Visualization with Matplotlib and Seaborn on the Tips dataset, with bonus charts. By Santhosh Kumar R.">
+<style>
+  :root{--blue:#2563eb;--amber:#f59e0b;--green:#10b981;--red:#ef4444;--purple:#8b5cf6;--ink:#0f172a;--muted:#64748b;--bg:#f8fafc;--card:#fff;--line:#e2e8f0}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+  header{background:linear-gradient(135deg,#1e3a8a,#2563eb 55%,#06b6d4);color:#fff;padding:56px 20px 44px;text-align:center}
+  header .tag{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);padding:4px 14px;border-radius:999px;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+  header h1{font-size:clamp(26px,4.5vw,42px);margin:16px auto 10px;max-width:820px;line-height:1.2}
+  header p{max-width:720px;margin:0 auto;opacity:.92}
+  .btns{margin-top:24px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .btn{background:#fff;color:#1d4ed8;font-weight:700;padding:11px 22px;border-radius:10px;text-decoration:none}
+  .btn.ghost{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.7)}
+  main{max-width:1120px;margin:0 auto;padding:28px 18px 60px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin:-34px 0 30px;position:relative}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;text-align:center;box-shadow:0 6px 18px rgba(15,23,42,.06)}
+  .kpi b{font-size:28px;display:block}
+  .kpi span{color:var(--muted);font-size:13px}
+  .kpi:nth-child(1) b{color:var(--blue)} .kpi:nth-child(2) b{color:var(--amber)}
+  .kpi:nth-child(3) b{color:var(--green)} .kpi:nth-child(4) b{color:var(--red)}
+  .kpi:nth-child(5) b{color:var(--purple)}
+  h2{font-size:24px;margin:34px 0 6px}
+  .sub{color:var(--muted);margin-bottom:16px}
+  .filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+  .filters button{border:1.5px solid var(--blue);background:#fff;color:var(--blue);font-weight:600;padding:8px 18px;border-radius:999px;cursor:pointer;font-size:14px}
+  .filters button.active{background:var(--blue);color:#fff}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 4px 14px rgba(15,23,42,.05)}
+  .card img{width:100%;display:block;background:#fff}
+  .card .body{padding:14px 16px 16px}
+  .card h3{font-size:16px;margin-bottom:4px}
+  .card p{color:var(--muted);font-size:14px}
+  .chip{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:2px 9px;border-radius:999px;margin-bottom:8px}
+  .chip.mpl{background:#dbeafe;color:#1d4ed8}.chip.sns{background:#fef3c7;color:#92400e}.chip.bonus{background:#d1fae5;color:#065f46}
+  .insights{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 26px}
+  .insights li{margin:8px 0 8px 18px}
+  footer{text-align:center;color:var(--muted);padding:26px 16px 40px;font-size:14px}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+  <span class="tag">InternCircle · Data Science &amp; AI · Project 02</span>
+  <h1>Data Visualization with Matplotlib &amp; Seaborn</h1>
+  <p>Restaurant <b>Tips dataset</b> (244 bills) visualized with 8+ chart types — histogram, scatter, box, bar,
+     correlation heatmap, violin, donut, count and KDE plots — plus bonus charts on Flights, Iris and Penguins data.
+     Every chart has a title, labeled axes, a consistent palette and a one-sentence takeaway.</p>
+  <div class="btns">
+    <a class="btn" href="https://github.com/SanthoshKumar-572/interncircle-project-02-data-visualization">View GitHub Repo</a>
+    <a class="btn ghost" href="https://colab.research.google.com/github/SanthoshKumar-572/interncircle-project-02-data-visualization/blob/main/Project_02_Data_Visualization_Matplotlib_Seaborn.ipynb">Open Notebook in Colab</a>
+  </div>
+</header>
+
+<main>
+  <section class="kpis">
+    <div class="kpi"><b>244</b><span>restaurant tables</span></div>
+    <div class="kpi"><b>$19.79</b><span>average bill</span></div>
+    <div class="kpi"><b>$3.00</b><span>average tip</span></div>
+    <div class="kpi"><b>16.1%</b><span>average tip rate</span></div>
+    <div class="kpi"><b>0.68</b><span>bill–tip correlation</span></div>
+  </section>
+
+  <h2>Chart Gallery</h2>
+  <p class="sub">Filter by library. Required Tips-dataset charts first, then bonus dataset charts.</p>
+  <div class="filters">
+    <button class="active" data-f="all">All charts</button>
+    <button data-f="mpl">Matplotlib</button>
+    <button data-f="sns">Seaborn</button>
+    <button data-f="bonus">Bonus datasets</button>
+  </div>
+
+  <section class="grid" id="gallery">
+    <article class="card" data-cat="sns"><img src="charts/03_histogram_total_bill.png" alt="Histogram of total bill"><div class="body"><span class="chip sns">Seaborn</span><h3>Histogram + KDE — Total Bill</h3><p>Most bills are $10–$25; a few large bills pull the mean above the median.</p></div></article>
+    <article class="card" data-cat="sns"><img src="charts/06_scatter_bill_vs_tip.png" alt="Scatter plot bill vs tip"><div class="body"><span class="chip sns">Seaborn</span><h3>Scatter — Bill vs Tip by Day</h3><p>Tips rise with the bill (correlation 0.68); bubble size shows party size.</p></div></article>
+    <article class="card" data-cat="sns"><img src="charts/04_boxplot_tip_by_day.png" alt="Box plot tip by day"><div class="body"><span class="chip sns">Seaborn</span><h3>Box Plot — Tip by Day</h3><p>Weekend tips sit higher, with a few large-tip outliers on Sat/Sun.</p></div></article>
+    <article class="card" data-cat="mpl"><img src="charts/15_bar_avg_tip_by_day.png" alt="Bar chart average tip by day"><div class="body"><span class="chip mpl">Matplotlib</span><h3>Bar — Average Tip by Day</h3><p>Sunday gives the highest average tip, then Saturday.</p></div></article>
+    <article class="card" data-cat="mpl"><img src="charts/02_bar_avg_bill_by_day.png" alt="Bar chart average bill by day"><div class="body"><span class="chip mpl">Matplotlib</span><h3>Bar — Average Bill by Day</h3><p>Sunday bills average $21.41 vs Friday's $17.15 — weekends spend more.</p></div></article>
+    <article class="card" data-cat="sns"><img src="charts/16_correlation_heatmap_tips.png" alt="Correlation heatmap tips"><div class="body"><span class="chip sns">Seaborn</span><h3>Correlation Heatmap — Tips</h3><p>Bill and tip have the strongest link (0.68) of all numeric pairs.</p></div></article>
+    <article class="card" data-cat="sns"><img src="charts/05_violin_bill_by_time_sex.png" alt="Violin plot bill by time and sex"><div class="body"><span class="chip sns">Seaborn</span><h3>Violin — Bill by Time &amp; Sex</h3><p>Dinner bills are higher and more spread out than lunch bills.</p></div></article>
+    <article class="card" data-cat="mpl"><img src="charts/10_donut_tip_share_by_day.png" alt="Donut chart tip share by day"><div class="body"><span class="chip mpl">Matplotlib</span><h3>Donut — Tip Share by Day</h3><p>Saturday contributes the largest share of all tip money.</p></div></article>
+    <article class="card" data-cat="mpl sns"><img src="charts/14_dashboard_4panel_tips.png" alt="Four panel dashboard"><div class="body"><span class="chip mpl">Matplotlib subplots</span><h3>4-Panel Summary Dashboard</h3><p>Weekend bills highest, most tip near 15%, larger parties tip more.</p></div></article>
+
+    <article class="card" data-cat="bonus mpl"><img src="charts/01_line_passengers_per_year.png" alt="Line chart passengers per year"><div class="body"><span class="chip bonus">Bonus · Flights</span><h3>Line — Passengers per Year</h3><p>Air travel grew 276% from 1949 to 1960 (1,520 → 5,714 thousand).</p></div></article>
+    <article class="card" data-cat="bonus sns"><img src="charts/07_heatmap_flights.png" alt="Heatmap flights month by year"><div class="body"><span class="chip bonus">Bonus · Flights</span><h3>Heatmap — Month × Year</h3><p>July–August peaks every year, and every month grows over time.</p></div></article>
+    <article class="card" data-cat="bonus sns"><img src="charts/08_correlation_heatmap_iris.png" alt="Correlation heatmap iris"><div class="body"><span class="chip bonus">Bonus · Iris</span><h3>Correlation Heatmap — Iris</h3><p>Petal length and width correlate at 0.96 — almost perfectly linked.</p></div></article>
+    <article class="card" data-cat="bonus sns"><img src="charts/11_kde_petal_length.png" alt="KDE petal length by species"><div class="body"><span class="chip bonus">Bonus · Iris</span><h3>KDE — Petal Length by Species</h3><p>Setosa petals are clearly separated from the other two species.</p></div></article>
+    <article class="card" data-cat="bonus sns"><img src="charts/12_pairplot_iris.png" alt="Pair plot iris"><div class="body"><span class="chip bonus">Bonus · Iris</span><h3>Pair Plot — All Feature Pairs</h3><p>Petal measurements separate the three species best.</p></div></article>
+    <article class="card" data-cat="bonus sns"><img src="charts/09_countplot_penguins.png" alt="Count plot penguins"><div class="body"><span class="chip bonus">Bonus · Penguins</span><h3>Count — Penguins by Island</h3><p>Adelie live on all three islands; Chinstrap only on Dream.</p></div></article>
+    <article class="card" data-cat="bonus sns"><img src="charts/13_box_strip_penguin_mass.png" alt="Box and strip plot penguin mass"><div class="body"><span class="chip bonus">Bonus · Penguins</span><h3>Box + Strip — Body Mass</h3><p>Gentoo penguins (~5,092 g) are much heavier than Adelie/Chinstrap (~3,700 g).</p></div></article>
+  </section>
+
+  <h2>Key Insights</h2>
+  <p class="sub">What the charts say, in simple words.</p>
+  <section class="insights">
+    <ul>
+      <li><b>Bills:</b> average $19.79, mostly $10–$25, right-skewed.</li>
+      <li><b>Tips follow bills:</b> correlation 0.68 — the strongest relationship.</li>
+      <li><b>Weekends win:</b> Sunday highest average bill and tip; Saturday largest total tip share.</li>
+      <li><b>Tip rate is stable:</b> about 16.1% of the bill, similar at lunch and dinner.</li>
+      <li><b>Party size:</b> average tip grows from ~$1.43 (1 person) to ~$5.22 (6 people).</li>
+      <li><b>Smoker status</b> makes little difference to the bill.</li>
+    </ul>
+  </section>
+
+  <h2>How to Run</h2>
+  <p class="sub">Notebook runs end to end in Colab or Jupyter. Script regenerates every chart:</p>
+  <section class="insights">
+    <code>pip install pandas matplotlib seaborn jupyter</code><br>
+    <code>python visualization.py</code> &nbsp;→&nbsp; all 16 charts saved in <code>charts/</code>
+  </section>
+</main>
+
+<footer>
+  InternCircle Project 02 · Data Visualization with Matplotlib &amp; Seaborn · Built by <b>Santhosh Kumar R</b><br>
+  Tools: Python · Pandas · NumPy · Matplotlib · Seaborn
+</footer>
+
+<script>
+document.querySelectorAll('.filters button').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    document.querySelectorAll('.filters button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    var f = btn.dataset.f;
+    document.querySelectorAll('#gallery .card').forEach(function(card){
+      card.classList.toggle('hidden', f !== 'all' && !card.dataset.cat.split(' ').includes(f));
+    });
+  });
+});
+</script>
+</body>
+</html>
